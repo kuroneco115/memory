@@ -10,89 +10,32 @@ function render(){
   $("confirmedCount").textContent=records.filter(r=>r.status==="確定").length;
   $("activeCount").textContent=records.filter(r=>r.status==="検討中").length;
   const q=$("search").value.toLowerCase().trim(), cat=$("categoryFilter").value, status=$("statusFilter").value;
-  const filtered=records.filter(r=>{
-    const hay=[r.title,r.summary,r.details,r.decisions,r.pending,r.actions,(r.tags||[]).join(" ")].join(" ").toLowerCase();
-    return (!q||hay.includes(q))&&(!cat||r.category===cat)&&(!status||r.status===status);
-  }).sort((a,b)=>(b.updated||"").localeCompare(a.updated||""));
+  const filtered=records.filter(r=>{const hay=[r.title,r.summary,r.details,r.decisions,r.pending,r.actions,(r.tags||[]).join(" ")].join(" ").toLowerCase();return (!q||hay.includes(q))&&(!cat||r.category===cat)&&(!status||r.status===status)}).sort((a,b)=>(b.updated||"").localeCompare(a.updated||""));
   const list=$("recordList");
-  if(!filtered.length){list.innerHTML='<div class="empty">記録はまだありません。<br>「＋ 新規記録」から最初の記憶を保存できます。</div>';return}
-  list.innerHTML=filtered.map(r=>`<article class="record">
-    <div class="record-top"><span class="pill">${esc(r.category)}</span><span class="pill status-${esc(r.status)}">${esc(r.status)}</span></div>
-    <h4>${esc(r.title)}</h4><p>${esc(r.summary||"概要なし")}</p>
-    <div class="meta">更新：${esc((r.updated||"").slice(0,10))}</div>
-    ${(r.tags||[]).length?`<div class="tags">${r.tags.map(t=>`<span class="tag">#${esc(t)}</span>`).join("")}</div>`:""}
-    <div class="actions"><button class="outline" onclick="editRecord('${r.id}')">開く・編集</button><button class="danger-outline" onclick="deleteRecord('${r.id}')">削除</button></div>
-  </article>`).join("");
+  if(!filtered.length){list.innerHTML='<div class="empty">記録はまだありません。<br>「簡易記録」または「詳細記録」から保存できます。</div>';return}
+  list.innerHTML=filtered.map(r=>`<article class="record"><div class="record-top"><span class="pill">${esc(r.category)}</span><span class="pill status-${esc(r.status)}">${esc(r.status)}</span></div><h4>${esc(r.title)}</h4><p>${esc(r.summary||"概要なし")}</p><div class="meta">更新：${esc((r.updated||"").slice(0,10))}</div>${(r.tags||[]).length?`<div class="tags">${r.tags.map(t=>`<span class="tag">#${esc(t)}</span>`).join("")}</div>`:""}<div class="actions"><button class="outline" onclick="editRecord('${r.id}')">開く・編集</button><button class="danger-outline" onclick="deleteRecord('${r.id}')">削除</button></div></article>`).join("");
 }
-function editRecord(id){
-  const r=records.find(x=>x.id===id);if(!r)return;
-  $("formTitle").textContent="記録を編集";$("recordId").value=r.id;
-  ["title","category","status","summary","details","decisions","pending","actions"].forEach(k=>$(k).value=r[k]||"");
-  $("tags").value=(r.tags||[]).join(", ");$("editor").showModal();
-}
+function editRecord(id){const r=records.find(x=>x.id===id);if(!r)return;$("formTitle").textContent="記録を編集";$("recordId").value=r.id;["title","category","status","summary","details","decisions","pending","actions"].forEach(k=>$(k).value=r[k]||"");$("tags").value=(r.tags||[]).join(", ");$("editor").showModal()}
 function deleteRecord(id){if(confirm("この記録を削除しますか？")){records=records.filter(r=>r.id!==id);persist()}}
-function resetForm(){
-  $("formTitle").textContent="新しい記録";$("recordId").value="";
-  ["title","summary","details","decisions","pending","actions","tags"].forEach(k=>$(k).value="");
-  $("category").value="アイデア";$("status").value="検討中";
-}
+function resetForm(){$("formTitle").textContent="新しい記録";$("recordId").value="";["title","summary","details","decisions","pending","actions","tags"].forEach(k=>$(k).value="");$("category").value="アイデア";$("status").value="検討中"}
 $("newBtn").onclick=()=>{resetForm();$("editor").showModal()};
 $("closeEditor").onclick=()=>$("editor").close();
-$("recordForm").onsubmit=e=>{
-  e.preventDefault();const id=$("recordId").value||crypto.randomUUID();
-  const old=records.find(r=>r.id===id);
-  const item={id,title:$("title").value.trim(),category:$("category").value,status:$("status").value,summary:$("summary").value.trim(),details:$("details").value.trim(),decisions:$("decisions").value.trim(),pending:$("pending").value.trim(),actions:$("actions").value.trim(),tags:$("tags").value.split(",").map(t=>t.trim()).filter(Boolean),created:old?.created||dateNow(),updated:dateNow(),history:old?.history||[]};
-  if(old){item.history.push({updated:old.updated,previous_status:old.status,previous_title:old.title});records=records.map(r=>r.id===id?item:r)}else records.unshift(item);
-  persist();$("editor").close();
-};
+$("quickNewBtn").onclick=()=>{$("quickTitle").value="";$("quickText").value="";$("quickEditor").showModal()};
+$("closeQuick").onclick=()=>$("quickEditor").close();
+$("quickForm").onsubmit=e=>{e.preventDefault();const text=$("quickText").value.trim();if(!text)return;const title=$("quickTitle").value.trim()||text.split(/[。\n]/)[0].slice(0,60)||"簡易記録";const item={id:crypto.randomUUID(),title,category:"会話メモ",status:"未確認",summary:text.slice(0,300),details:text,decisions:"",pending:"",actions:"",tags:[],created:dateNow(),updated:dateNow(),history:[]};records.unshift(item);persist();$("quickEditor").close()};
+$("recordForm").onsubmit=e=>{e.preventDefault();const id=$("recordId").value||crypto.randomUUID();const old=records.find(r=>r.id===id);const item={id,title:$("title").value.trim(),category:$("category").value,status:$("status").value,summary:$("summary").value.trim(),details:$("details").value.trim(),decisions:$("decisions").value.trim(),pending:$("pending").value.trim(),actions:$("actions").value.trim(),tags:$("tags").value.split(",").map(t=>t.trim()).filter(Boolean),created:old?.created||dateNow(),updated:dateNow(),history:old?.history||[]};if(old){item.history.push({updated:old.updated,previous_status:old.status,previous_title:old.title});records=records.map(r=>r.id===id?item:r)}else records.unshift(item);persist();$("editor").close()};
 $("search").oninput=render;$("categoryFilter").onchange=render;$("statusFilter").onchange=render;
-$("clearSearch").onclick=()=>{ $("search").value=""; render(); };
-document.querySelectorAll(".quick[data-category]").forEach(btn=>btn.onclick=()=>{
-  const category=btn.dataset.category;
-  const currently=$("categoryFilter").value;
-  $("categoryFilter").value=currently===category?"":category;
-  document.querySelectorAll(".quick").forEach(b=>b.classList.toggle("selected",b.dataset.category===$("categoryFilter").value));
-  $("listHeading").textContent=$("categoryFilter").value?`${category}の記録`:"最近の記録";
-  render();
-});
-function setView(view){
-  const home=$("homeView"), tools=$("toolsView");
-  if(view==="library"){home.classList.add("hidden");tools.classList.remove("hidden");}
-  else {home.classList.remove("hidden");tools.classList.add("hidden");}
-  document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.view===view||(view==="search"&&n.dataset.view==="search")));
-  if(view==="search"){$("search").focus();window.scrollTo({top:0,behavior:"smooth"});}
-  if(view==="home"){$("search").value="";$("categoryFilter").value="";render();}
-}
-document.querySelectorAll(".nav-item").forEach(btn=>btn.onclick=()=>{
- const v=btn.dataset.view;
- if(v==="record"){resetForm();$("editor").showModal();return;}
- if(v==="search"){setView("search");return;}
- setView(v);
-});
+$("clearSearch").onclick=()=>{$("search").value="";render();$("search").focus()};
+document.querySelectorAll(".quick[data-category]").forEach(btn=>btn.onclick=()=>{const category=btn.dataset.category,currently=$("categoryFilter").value;$("categoryFilter").value=currently===category?"":category;document.querySelectorAll(".quick").forEach(b=>b.classList.toggle("selected",b.dataset.category===$("categoryFilter").value));$("listHeading").textContent=$("categoryFilter").value?`${category}の記録`:"最近の記録";render()});
+function setView(view){const home=$("homeView"),tools=$("toolsView");if(view==="library"){home.classList.add("hidden");tools.classList.remove("hidden")}else{home.classList.remove("hidden");tools.classList.add("hidden")}document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.view===view||(view==="search"&&n.dataset.view==="search")));if(view==="search"){$("search").focus();window.scrollTo({top:0,behavior:"smooth"})}if(view==="home"){$("search").value="";$("categoryFilter").value="";render()}}
+document.querySelectorAll(".nav-item").forEach(btn=>btn.onclick=()=>{const v=btn.dataset.view;if(v==="record"){resetForm();$("editor").showModal();return}setView(v)});
 $("menuBtn").onclick=()=>setView("library");
-
 function download(filename,content,type){const blob=new Blob([content],{type});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 $("exportBtn").onclick=()=>download("memory-core-backup.json",JSON.stringify({schema:"memory-core-v1",exported_at:dateNow(),records},null,2),"application/json");
 $("importBtn").onclick=()=>$("fileInput").click();
-$("fileInput").onchange=async e=>{
-  const file=e.target.files[0];if(!file)return;
-  try{const data=JSON.parse(await file.text());const incoming=Array.isArray(data)?data:data.records;if(!Array.isArray(incoming))throw Error("recordsが見つかりません");
-    const map=new Map(records.map(r=>[r.id,r]));incoming.forEach(r=>{if(r.id)map.set(r.id,r)});records=[...map.values()];
-    persist();alert(`${incoming.length}件を取り込みました（同じIDは更新）。`);
-  }catch(err){alert("読み込みに失敗しました："+err.message)}e.target.value="";
-};
-$("markdownBtn").onclick=()=>{
-  const lines=["# Memory Core Export",`Exported: ${new Date().toLocaleString("ja-JP")}`,""];
-  records.slice().sort((a,b)=>(b.updated||"").localeCompare(a.updated||"")).forEach(r=>{
-    lines.push(`## ${r.title||"無題"}`,`- Category: ${r.category}`,`- Status: ${r.status}`,`- Updated: ${(r.updated||"").slice(0,10)}`,"");
-    if(r.summary)lines.push("### 概要",r.summary,"");
-    if(r.details)lines.push("### 詳細・経緯",r.details,"");
-    if(r.decisions)lines.push("### 決定事項",r.decisions,"");
-    if(r.pending)lines.push("### 保留・未確認",r.pending,"");
-    if(r.actions)lines.push("### 次の行動",r.actions,"");
-    if(r.tags?.length)lines.push("### タグ",r.tags.map(t=>`#${t}`).join(" "), "");
-  });
-  download("memory-core-export.md",lines.join("\n"),"text/markdown");
-};
+$("fileInput").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text()),incoming=Array.isArray(data)?data:data.records;if(!Array.isArray(incoming))throw Error("recordsが見つかりません");const map=new Map(records.map(r=>[r.id,r]));incoming.forEach(r=>{if(r.id)map.set(r.id,r)});records=[...map.values()];persist();alert(`${incoming.length}件を取り込みました（同じIDは更新）。`)}catch(err){alert("読み込みに失敗しました："+err.message)}e.target.value=""};
+$("markdownBtn").onclick=()=>{const lines=["# Memory Core Export",`Exported: ${new Date().toLocaleString("ja-JP")}`,""];records.slice().sort((a,b)=>(b.updated||"").localeCompare(a.updated||"")).forEach(r=>{lines.push(`## ${r.title||"無題"}`,`- Category: ${r.category}`,`- Status: ${r.status}`,`- Updated: ${(r.updated||"").slice(0,10)}`,"");if(r.summary)lines.push("### 概要",r.summary,"");if(r.details)lines.push("### 詳細・経緯",r.details,"");if(r.decisions)lines.push("### 決定事項",r.decisions,"");if(r.pending)lines.push("### 保留・未確認",r.pending,"");if(r.actions)lines.push("### 次の行動",r.actions,"");if(r.tags?.length)lines.push("### タグ",r.tags.map(t=>`#${t}`).join(" "),"")});download("memory-core-export.md",lines.join("\n"),"text/markdown")};
+const chatRules=`# Memory Core 会話整理ルール\n\nこの指示を会話に読み込んでください。ユーザーが「Memory Core保存」と言ったら、現在参照できる会話から今後も役立つ情報を抽出し、Memory Core取り込み用JSONを作成してください。\n\n## 整理基準\n- 会話のテーマごとに記録を分ける。\n- 概要、決定事項、現状・進捗、検討中・保留、次の行動、タグを整理する。\n- 雑談や一時的な内容は原則省略。重要な好み、長期プロジェクト、確定した方針、継続に必要な背景は優先する。\n- 決定と提案・推測を混同しない。未確認事項は未確認と明記。\n- 会話にない情報を補完・捏造しない。空の項目は空文字にする。\n- 既存記録との矛盾がありそうな場合は上書きせず、矛盾点を pending に記載する。\n- タイトルは短く具体的に。カテゴリーは「アイデア」「プロジェクト」「決定事項」「行動・タスク」「会話メモ」「その他」から選ぶ。状態は「確定」「検討中」「保留」「却下」「未確認」から選ぶ。\n\n## JSON出力形式\nJSONのみをコードブロックで出力し、以下の構造にする。records配列に1件以上。created/updatedはISO形式日時。新規レコードのidはUUIDを生成。historyは空配列。\n{\n  "schema": "memory-core-v1",\n  "exported_at": "ISO日時",\n  "records": [\n    {\n      "id": "UUID", "title": "タイトル", "category": "会話メモ", "status": "未確認",\n      "summary": "概要", "details": "現状・背景・会話の重要内容",\n      "decisions": "明確に決まったこと", "pending": "検討中・保留・未確認",\n      "actions": "次の行動", "tags": [], "created": "ISO日時", "updated": "ISO日時", "history": []\n    }\n  ]\n}\n\nJSONを出力した後、JSONに含めた記録のテーマと、整理時に省略した内容があれば短く説明してください。ユーザーが「Memory Core保存」と言うまでは、この形式で自動保存用出力を作らないでください。`;
+$("chatRulesBtn").onclick=()=>download("Memory-Core-ChatGPT-Rules.txt",chatRules,"text/plain;charset=utf-8");
 $("clearBtn").onclick=()=>{if(confirm("すべての記録を削除します。事前にJSONバックアップを取ることをおすすめします。続けますか？")){records=[];persist()}};
 render();
