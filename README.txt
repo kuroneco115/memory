@@ -1,18 +1,27 @@
-Memory Core v1.1 Search + Quick Capture + ChatGPT Rules
+Memory Core v1.1.1 — ChatGPT受け渡し改善版
 
-Files:
+同梱ファイル
 - index.html
 - style.css
 - app.js
 
-What's new:
-1) Refined, more prominent Google-inspired search bar (existing search logic retained).
-2) Quick Record: optional title + free-text memo, stored as a regular record in localStorage.
-3) Library button exports a ChatGPT conversation-organizing instruction file.
-   Load that text file in ChatGPT, then say "Memory Core保存" to ask ChatGPT to summarize the available conversation into import-ready JSON.
+主な内容
+- Google風検索UI
+- 簡易記録・詳細記録
+- 既存のlocalStorageキー memory-core-v1-records を維持
+- JSONバックアップ・読み込み・Markdown出力
+- ChatGPT用JSON出力ボタン
+- 会話整理ルールの保存・コピー
+- ChatGPTへの受け渡し手順をライブラリ画面に表示
 
-Important:
-- No direct ChatGPT integration or automatic sync is included. File-based manual transfer is used.
-- Storage remains browser localStorage using the existing key memory-core-v1-records.
-- Back up your data before replacing files or clearing browser data.
-- Replace all three existing files in your GitHub repository with these files, then commit.
+更新手順（スマートフォン）
+1. 先にMemory CoreのJSONバックアップを保存してください。
+2. ZIPを解凍します。
+3. GitHubリポジトリの index.html / style.css / app.js を、それぞれ同名ファイルの内容で置き換えます。
+4. Commit後、GitHub Pagesを再読み込みします。
+
+重要
+- 記録はGitHubではなく、利用中ブラウザのlocalStorageに保存されます。
+- ChatGPTとの自動同期・自動送信はありません。JSONファイルを手動で添付・読み込みします。
+- 既存データを引き継ぐため、保存キーは memory-core-v1-records のままです。
+- 本番反映前に必ずJSONバックアップを取ってください。

@@ -26,7 +26,23 @@
     <section class="summary-strip"><div><b id="totalCount">0</b><small>保存した記録</small></div><div><b id="confirmedCount">0</b><small>確定事項</small></div><div><b id="activeCount">0</b><small>検討中</small></div></section>
     <section class="records-area"><div class="records-head"><h3 id="listHeading">最近の記録</h3><div class="record-head-actions"><button id="quickNewBtn" class="outline">簡易記録</button><button id="newBtn" class="primary">＋ 詳細記録</button></div></div><div class="filter-row"><select id="categoryFilter"><option value="">カテゴリ：すべて</option><option>アイデア</option><option>プロジェクト</option><option>決定事項</option><option>行動・タスク</option><option>会話メモ</option><option>その他</option></select><select id="statusFilter"><option value="">状態：すべて</option><option>確定</option><option>検討中</option><option>保留</option><option>却下</option><option>未確認</option></select></div><section id="recordList" class="record-list"></section></section>
   </section>
-  <section id="toolsView" class="tools-view hidden"><h2>ライブラリ</h2><p>記録のバックアップ・読み込み・書き出し</p><div class="library-actions"><button id="exportBtn" class="outline">JSONバックアップ</button><button id="importBtn" class="outline">JSONを読み込む</button><button id="markdownBtn" class="outline">Markdown出力</button><button id="chatRulesBtn" class="outline">ChatGPT会話整理ルール</button><button id="clearBtn" class="danger-outline">全記録を削除</button><input id="fileInput" type="file" accept=".json,application/json" hidden></div><p class="note">データはこのブラウザ内に保存されます。端末やブラウザのデータ消去に備えて、定期的にバックアップしてください。</p><p class="note">ChatGPT会話整理ルールを出力し、ChatGPTに読み込ませると「Memory Core保存」の合言葉で会話整理を依頼できます。AI連携や自動送信ではなく、ファイルを介した手動運用です。</p></section>
+  <section id="toolsView" class="tools-view hidden"><h2>ライブラリ</h2><p>記録のバックアップ・読み込み・書き出し</p><section class="handoff-card">
+  <h3>ChatGPTとの記憶の受け渡し</h3>
+  <p>Memory Coreの記録をChatGPTに読み込ませたり、会話を整理して戻したりできます。自動同期ではなく、ファイルを使った手動の受け渡しです。</p>
+  <div class="handoff-steps"><div><b>1</b><span>記録をJSONで出力</span></div><div><b>2</b><span>ChatGPTにファイル添付</span></div><div><b>3</b><span>会話後「Memory Core保存」</span></div><div><b>4</b><span>返ってきたJSONを読み込む</span></div></div>
+</section>
+<div class="library-actions">
+  <button id="chatExportBtn" class="primary">ChatGPT用JSONを出力</button>
+  <button id="importBtn" class="outline">JSONを読み込む</button>
+  <button id="chatRulesBtn" class="outline">会話整理ルールを保存</button>
+  <button id="copyRulesBtn" class="outline">会話整理ルールをコピー</button>
+  <button id="exportBtn" class="outline">JSONバックアップ</button>
+  <button id="markdownBtn" class="outline">Markdown出力</button>
+  <button id="clearBtn" class="danger-outline">全記録を削除</button>
+  <input id="fileInput" type="file" accept=".json,application/json" hidden>
+</div>
+<div class="handoff-help"><h3>ChatGPTへの読み込み方</h3><ol><li>「ChatGPT用JSONを出力」を押してファイルを保存。</li><li>ChatGPTのチャットで「＋」から、そのJSONファイルを添付。</li><li>「このMemory Coreの記録を読み込んで、今後の会話の参考にして」と伝える。</li><li>会話整理ルールも最初に一度読み込ませる。</li><li>会話の最後に「Memory Core保存」と伝え、返されたJSONをこの画面の「JSONを読み込む」から取り込む。</li></ol></div>
+<p class="note">保存先はこのブラウザのlocalStorageです。GitHubやChatGPTへ記録が自動送信されることはありません。端末変更やブラウザのデータ消去に備えて、定期的にバックアップしてください。</p></section>
 </main>
 <nav class="bottom-nav"><button class="nav-item active" data-view="home"><span>⌂</span><small>ホーム</small></button><button class="nav-item" data-view="search"><span>⌕</span><small>検索</small></button><button class="nav-item" data-view="record"><span>＋</span><small>記録</small></button><button class="nav-item" data-view="library"><span>▤</span><small>ライブラリ</small></button></nav>
 <dialog id="quickEditor"><form id="quickForm" method="dialog"><div class="modal-head"><h2>簡易記録</h2><button type="button" id="closeQuick" class="close">×</button></div><p class="note">思いついたことをそのまま入力。分類や整理はあとから編集できます。</p><label>タイトル（任意）<input id="quickTitle" maxlength="120" placeholder="空欄でも保存できます"></label><label>メモ<textarea id="quickText" rows="7" placeholder="会話・アイデア・決定事項などを自由に書いてください" required></textarea></label><button class="primary full" type="submit">保存する</button></form></dialog>
